@@ -3,7 +3,7 @@ let R=null,raf=0;
 const keys={},held=new Map();
 const KD={w:'0u',a:'0l',s:'0d',d:'0r',arrowup:'1u',arrowleft:'1l',arrowdown:'1d',arrowright:'1r'};
 const typing=e=>/INPUT|TEXTAREA/.test(e.target.tagName);
-addEventListener('keydown',e=>{const k=KD[e.key.toLowerCase()];if(!k||typing(e))return;if(S&&S.ph=='play'){if(G[S.g].arena){keys[k]=1;e.preventDefault()}else if(G[S.g].arrow&&!e.repeat){e.preventDefault();G[S.g].arrow(k[1]);draw()}}});
+addEventListener('keydown',e=>{const k=KD[e.key.toLowerCase()];if(!k||typing(e)||help.at)return;if(S&&S.ph=='play'){if(G[S.g].arena){keys[k]=1;e.preventDefault()}else if(G[S.g].arrow&&!e.repeat){e.preventDefault();G[S.g].arrow(k[1]);draw()}}});
 addEventListener('keyup',e=>{const k=KD[e.key.toLowerCase()];if(k)keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;held.clear()});
 document.addEventListener('pointerdown',e=>{if(e.target.id!='gv'||!S||!G[S.g].arena)return;e.preventDefault();const r=e.target.getBoundingClientRect();try{e.target.setPointerCapture(e.pointerId)}catch{}held.set(e.pointerId,{p:e.clientX-r.left<r.width/2?0:1,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY})});
 document.addEventListener('pointermove',e=>{const h=held.get(e.pointerId);if(h){h.cx=e.clientX;h.cy=e.clientY}});
@@ -11,7 +11,7 @@ for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>held.
 const stick=p=>{let x=(keys[p+'r']?1:0)-(keys[p+'l']?1:0),y=(keys[p+'d']?1:0)-(keys[p+'u']?1:0);for(const h of held.values())if(h.p==p){x+=(h.cx-h.x)/46;y+=(h.cy-h.y)/46}const m=Math.hypot(x,y);return m>1?[x/m,y/m]:[x,y]};
 const holding=p=>!!(keys[p+'l']||keys[p+'r']||keys[p+'u']||[...held.values()].some(h=>h.p==p));
 const loop=()=>{cancelAnimationFrame(raf);const c=$('#gv');if(!c||!S)return;const g=G[S.g],k=S.g+S.ph+S.round+(S.try||0);if(!R||R.key!=k){R={key:k,t:0};g.init?.(R)}let l=performance.now();
- const f=n=>{if(!c.isConnected||!S)return;const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!=Math.round(w*d)||c.height!=Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const dt=Math.min(.034,(n-l)/1e3);l=n;R.t+=dt;const x=c.getContext('2d');x.setTransform(c.width/1000,0,0,c.width/1000,0,0);x.lineCap=x.lineJoin='round';g.frame(x,1000,1000*h/w,dt,R.t);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+ const f=n=>{if(!c.isConnected||!S)return;if(help.at){l=n;raf=requestAnimationFrame(f);return}const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!=Math.round(w*d)||c.height!=Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const dt=Math.min(.034,(n-l)/1e3);l=n;R.t+=dt;const x=c.getContext('2d');x.setTransform(c.width/1000,0,0,c.width/1000,0,0);x.lineCap=x.lineJoin='round';g.frame(x,1000,1000*h/w,dt,R.t);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
 const spark=(o)=>{R.fx||=[];R.fx.push(o);if(R.fx.length>220)R.fx.shift()};
 const sparks=(c,dt)=>{R.fx=(R.fx||[]).filter(p=>(p.l-=dt)>0);for(const p of R.fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g??500)*dt;c.globalAlpha=Math.min(1,p.l*3);c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.s,0,7);c.fill()}c.globalAlpha=1};
 const pop=(x,y,cs,n=24,v=380,g)=>{for(let i=0;i<n;i++){const a=Math.random()*6.3,s=v*(.2+Math.random()*.8);spark({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:cs[i%cs.length],s:2+Math.random()*5,l:.4+Math.random()*.6,g})}};
@@ -20,7 +20,6 @@ const cross=(a,b,c,d)=>{const X=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[
 const stageV=()=>`<canvas id="gv" class="arena" role="img" aria-label="${esc(G[S.g].t)} playing area"></canvas>`;
 
 G.fight={c:2,t:'Kaata!',s:'A real kite fight. Cross strings, move faster, and cut your partner out of the sky.',i:'3 min · one screen, live',arena:1,one:1,
- how:()=>`<p>Two kites, two glass-coated strings. When the strings cross, the <b>faster</b> kite cuts the slower one. Keep moving across your rival’s string to win the cut. First to three wins.</p><p><b>Phone:</b> ${N(0)} drags on the left half, ${N(1)} on the right half. Turn it sideways. <b>Keyboard:</b> W A S D against the arrow keys.</p><p>Grab the glowing jar for sharper string. Mind the pigeons.</p>`,
  more:()=>`<button class="b y" data-a="bot" data-v="1">Play against the computer</button><button class="b q" data-a="bot" data-v="2">Watch it play itself</button>`,
  start(){S.sc=[0,0];S.bot=S.bot||0},
  init(){this.reset()},reset(){R.k=[0,1].map(p=>({x:p?740:260,y:330,vx:0,vy:0,hp:100,pw:0,cut:0}));R.end=0;R.go=1.4;R.jar=null;R.jt=5;R.b=[];R.bt=3},
@@ -49,7 +48,6 @@ G.fight={c:2,t:'Kaata!',s:'A real kite fight. Cross strings, move faster, and cu
 
 const ZONE=[[0,'Above the rooftops'],[250,'Above the water tanks'],[600,'Into the clouds'],[1100,'Where aeroplanes go'],[1700,'The edge of space'],[2600,'Hello, moon']];
 G.tandem={c:0,t:'Two hands, one kite',s:'One of you pulls left, the other pulls right. Fly the same kite from the rooftops to the moon.',i:'3 min · one screen, live',arena:1,one:1,
- how:()=>`<p>You are both flying the same kite. When only ${N(0)} pulls, it swings left. When only ${N(1)} pulls, it swings right. When you both pull, it climbs. When nobody does, it sinks.</p><p><b>Phone:</b> press and hold your half of the screen. <b>Keyboard:</b> A for left, the right arrow for right.</p><p>Collect lanterns. Dodge wires, storms and birds. You have three lives, and you will blame each other for all of them.</p>`,
  more:()=>`<button class="b q" data-a="bot" data-v="2">Watch it play itself</button>`,
  start(){S.life=3;S.h=0;S.lan=0;S.bot=S.bot||0},init(){R.x=500;R.yy=.5;R.vx=0;R.vy=0;R.o=[];R.nx=420;R.safe=2.5;R.y=0;R.z=-1;R.zt=0},v:stageV,
  auto(H,ky){const o=R.o.filter(o=>o.t!='lan'&&o.y>R.y-40).sort((a,b)=>a.y-b.y)[0];let tx=500;if(o)tx=o.t=='wire'?o.x+o.g/2:o.x>500?o.x-330:o.x+330;const l=R.o.find(l=>l.t=='lan'&&!l.got&&l.y>R.y&&(!o||l.y<o.y-60));if(l)tx=l.x;const d=tx-R.x-R.vx*.3,up=ky>H*.6;return Math.abs(d)<26?[up,up]:d<0?[true,up&&R.t%.3<.15]:[up&&R.t%.3<.15,true]},
@@ -93,7 +91,6 @@ const robDraw=(c,W,H,f,t,o={})=>{const m=S.lv,z=W/7.4,ox=W*.027,oy=o.top||24,X=i
  return{X,Y,z}};
 const watch=(c,x,y,z,d,t)=>{c.globalAlpha=.32;c.fillStyle='#fff3a8';c.beginPath();c.moveTo(x+d*10,y-8);c.lineTo(x+d*z*1.35,y-z*.42);c.lineTo(x+d*z*1.35,y+z*.42);c.fill();c.globalAlpha=1;c.fillStyle='#8a7340';c.beginPath();c.roundRect(x-20,y-10,40,44,10);c.fill();c.fillStyle='#c98a5e';c.beginPath();c.arc(x,y-22,16,0,7);c.fill();c.fillStyle='#4a3a1c';c.fillRect(x-19,y-37,38,10);c.fillRect(x-12,y-46,24,12);c.fillStyle='#1d1416';c.fillRect(x-10,y-17,20,5)};
 G.rob={c:2,t:'The mango heist',s:'Two monkeys, one rooftop, one sleepy watchman. Plan ten moves in secret, then watch them collide.',i:'4 min · plan, bluff, collide',base:5,len:()=>10,
- how:()=>`<p>You both see the same rooftop. Secretly plan ten moves each, then both plans play out at the same time. Small mangoes are worth 1, pairs 2, and the golden one in the middle 5.</p><p>Walk into each other and you both lose that move. The watchman walks up and down the middle row. If he catches you, you drop 2 points and miss a turn.</p><p>${N(0)} starts bottom left, ${N(1)} top right. The real question: does the other one think you’ll go for the gold?</p>`,
  start(){S.lv=robMap();S.v=[]},arrow(d){this.a.mv(DK.indexOf(d))},
  v(){return`<div class="row" style="justify-content:space-between">${who(cur())}<b>${S.v.length} of 10 moves</b></div><canvas id="gv" class="sq" role="img" aria-label="Rooftop seen from above"></canvas><div class="rc"><div class="arr"><span></span><button data-a="mv" data-v="0">Up</button><span></span><button data-a="mv" data-v="2">Left</button><button data-a="mv" data-v="1">Down</button><button data-a="mv" data-v="3">Right</button></div><div class="row"><button class="b q" data-a="mv" data-v="4">Wait a turn</button><button class="b q" data-a="undo" ${S.v.length?'':'disabled'}>Undo</button><button class="b" data-a="seal" ${S.v.length<10?'disabled':''}>Seal my plan</button></div></div>`},
  a:{mv(v){if(S.v.length<10){S.v.push(+v);snd.tap()}},undo(){S.v.pop()},seal(){const v=S.v;S.v=[];finish(v)},again(){S.try=(S.try||0)+1}},

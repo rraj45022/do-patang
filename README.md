@@ -10,6 +10,7 @@ Fourteen games for two people, on one screen or two phones. A plain static site:
 | `core.js` | Screens, saving, answer codes, live link, the original games |
 | `games-action.js` | Kaata!, Two hands one kite, The mango heist |
 | `games-more.js` | Pack the bag, Our strange child, Half a song each |
+| `manual.js` | The how-to-play guide for every game |
 | `upgrade.js` | Pictures for the lift, the river and the time machine |
 | `art.js` | Scene illustrations, characters, the creature builder |
 | `fx.js` | Sound, particles, the animated sky |
