@@ -30,3 +30,7 @@ After changing a file, raise the `?v=` number in `index.html` so browsers fetch 
 Answers go through two free public MQTT brokers (EMQX and HiveMQ), encrypted in the browser with a key made from the room word, so keep the generated word rather than a short, guessable one. Public brokers are shared test services with no uptime promise. If neither connects, the game shows short codes to swap by message. To use your own broker, add this before the other scripts:
 
     <script>window.DP_BROKERS = ['wss://your-broker.example:8084/mqtt']</script>
+
+## Licence
+
+MIT, see `LICENSE`. Fork it, change it, add your own game. `mqtt.min.js` is MQTT.js, under its own MIT licence in `mqtt.LICENSE.md`.
